@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debjani Saharoy — Complete Medical Summary for Dr. George</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --navy: #0a1628; --teal: #00b4d8; --gold: #f4a261; --red: #e63946;
+    --green: #2dc653; --amber: #ffd166; --white: #f0f4f8; --muted: #7a93b0;
+    --card: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--navy); color:var(--white); font-family:'DM Sans',sans-serif; font-size:13px; line-height:1.5;
+    background-image: radial-gradient(ellipse at 10% 20%, rgba(0,180,216,0.06) 0%, transparent 60%), radial-gradient(ellipse at 90% 80%, rgba(244,162,97,0.04) 0%, transparent 60%); }
+  .dashboard { max-width:1100px; margin:0 auto; padding:24px 20px; }
+  .header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--border); }
+  .header-left h1 { font-family:'DM Serif Display',serif; font-size:26px; letter-spacing:-0.5px; color:var(--white); margin-bottom:2px; }
+  .header-left p { color:var(--muted); font-size:12px; }
+  .header-right { text-align:right; }
+  .urgent-badge { background:rgba(230,57,70,0.15); border:1px solid rgba(230,57,70,0.4); color:#ff6b75; padding:5px 12px; border-radius:20px; font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; display:inline-block; margin-bottom:6px; }
+  .header-right p { color:var(--muted); font-size:11px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:12px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:12px; }
+  .grid-12 { display:grid; grid-template-columns:1fr 2fr; gap:12px; margin-bottom:12px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:12px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .card-title { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--teal); margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+  .card-title::before { content:''; width:3px; height:10px; background:var(--teal); border-radius:2px; display:inline-block; }
+  .patient-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .info-item label { display:block; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:2px; }
+  .info-item span { font-size:13px; font-weight:500; color:var(--white); }
+  .risk-display { text-align:center; padding:8px 0; }
+  .risk-number { font-family:'DM Serif Display',serif; font-size:52px; color:var(--red); line-height:1; margin-bottom:4px; }
+  .risk-label { font-size:11px; color:var(--muted); margin-bottom:12px; }
+  .risk-bar-container { background:rgba(255,255,255,0.06); border-radius:4px; height:8px; overflow:hidden; margin-bottom:6px; }
+  .risk-bar-fill { height:100%; width:0%; background:linear-gradient(90deg,#f4a261,#e63946); border-radius:4px; transition:width 1.5s ease-out; }
+  .risk-context { font-size:10px; color:var(--muted); display:flex; justify-content:space-between; }
+  .finding-row { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); }
+  .finding-row:last-child { border-bottom:none; }
+  .finding-name { font-size:12px; color:var(--white); }
+  .finding-result { font-family:'DM Mono',monospace; font-size:11px; padding:2px 8px; border-radius:10px; font-weight:500; }
+  .pos { background:rgba(230,57,70,0.15); color:#ff6b75; border:1px solid rgba(230,57,70,0.3); }
+  .neg { background:rgba(45,198,83,0.12); color:#5dea82; border:1px solid rgba(45,198,83,0.25); }
+  .atypical { background:rgba(255,209,102,0.12); color:var(--amber); border:1px solid rgba(255,209,102,0.3); }
+  .suspicious { background:rgba(244,162,97,0.15); color:var(--gold); border:1px solid rgba(244,162,97,0.3); }
+  .ok { background:rgba(45,198,83,0.12); color:#5dea82; border:1px solid rgba(45,198,83,0.25); }
+  .warn { background:rgba(255,209,102,0.12); color:var(--amber); border:1px solid rgba(255,209,102,0.3); }
+  .high { background:rgba(244,162,97,0.15); color:var(--gold); border:1px solid rgba(244,162,97,0.3); }
+  .low { background:rgba(230,57,70,0.15); color:#ff6b75; border:1px solid rgba(230,57,70,0.3); }
+  .timeline { position:relative; padding-left:20px; }
+  .timeline::before { content:''; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background:linear-gradient(to bottom,var(--teal),var(--red)); border-radius:2px; }
+  .timeline-item { position:relative; margin-bottom:14px; }
+  .timeline-dot { position:absolute; left:-17px; top:4px; width:10px; height:10px; border-radius:50%; border:2px solid var(--navy); }
+  .dot-green { background:var(--green); box-shadow:0 0 6px var(--green); }
+  .dot-amber { background:var(--amber); box-shadow:0 0 6px var(--amber); }
+  .dot-orange { background:var(--gold); box-shadow:0 0 6px var(--gold); }
+  .dot-red { background:var(--red); box-shadow:0 0 8px var(--red); }
+  .timeline-date { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); margin-bottom:2px; }
+  .timeline-event { font-size:12px; color:var(--white); font-weight:500; margin-bottom:2px; }
+  .timeline-detail { font-size:11px; color:var(--muted); line-height:1.4; }
+  .timeline-alert { font-size:10px; color:var(--amber); margin-top:3px; }
+  .connection-diagram { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 0; }
+  .conn-box { flex:1; text-align:center; background:rgba(255,255,255,0.04); border-radius:10px; padding:12px 8px; border:1px solid var(--border); }
+  .conn-box.highlight { border-color:rgba(230,57,70,0.4); background:rgba(230,57,70,0.06); }
+  .conn-box.highlight2 { border-color:rgba(244,162,97,0.4); background:rgba(244,162,97,0.06); }
+  .conn-icon { font-size:20px; margin-bottom:4px; display:block; }
+  .conn-title { font-size:11px; font-weight:600; color:var(--white); margin-bottom:2px; }
+  .conn-sub { font-size:10px; color:var(--muted); }
+  .conn-arrow { color:var(--teal); font-size:16px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .conn-arrow span { font-size:8px; color:var(--muted); white-space:nowrap; }
+  .chart-container { position:relative; height:120px; margin-top:8px; }
+  .chart-bars { display:flex; align-items:flex-end; height:100%; gap:8px; padding-bottom:20px; }
+  .chart-bar-group { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+  .chart-bar { width:100%; border-radius:4px 4px 0 0; min-width:12px; transform:scaleY(0); transform-origin:bottom; transition:transform 1s ease-out; }
+  .chart-bar-label { font-size:9px; color:var(--muted); margin-top:4px; text-align:center; white-space:nowrap; }
+  .nodule-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:4px; }
+  .stat-box { background:rgba(255,255,255,0.04); border-radius:8px; padding:10px 8px; text-align:center; border:1px solid var(--border); }
+  .stat-value { font-family:'DM Serif Display',serif; font-size:20px; color:var(--teal); line-height:1; margin-bottom:2px; }
+  .stat-label { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; }
+  .question-list { list-style:none; }
+  .question-list li { padding:8px 0 8px 20px; border-bottom:1px solid var(--border); font-size:12px; color:var(--white); position:relative; line-height:1.4; }
+  .question-list li:last-child { border-bottom:none; }
+  .question-list li::before { content:'?'; position:absolute; left:0; top:8px; width:14px; height:14px; background:rgba(0,180,216,0.2); border-radius:50%; font-size:9px; color:var(--teal); line-height:14px; text-align:center; }
+  .alert-box { background:rgba(230,57,70,0.08); border:1px solid rgba(230,57,70,0.3); border-radius:10px; padding:12px 14px; margin-bottom:12px; display:flex; gap:10px; align-items:flex-start; }
+  .alert-box.green { background:rgba(45,198,83,0.08); border-color:rgba(45,198,83,0.3); }
+  .alert-box.amber { background:rgba(255,209,102,0.08); border-color:rgba(255,209,102,0.3); }
+  .alert-icon { font-size:18px; flex-shrink:0; }
+  .alert-text strong { display:block; font-size:12px; color:#ff6b75; margin-bottom:3px; font-weight:600; }
+  .alert-text.green strong { color:#5dea82; }
+  .alert-text.amber strong { color:var(--amber); }
+  .alert-text p { font-size:11px; color:var(--muted); line-height:1.5; }
+  .birads-display { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .birads-number { font-family:'DM Serif Display',serif; font-size:36px; color:var(--amber); line-height:1; }
+  .birads-info strong { display:block; font-size:12px; color:var(--amber); }
+  .birads-info span { font-size:11px; color:var(--muted); }
+  /* LAB RESULTS SECTION */
+  .lab-section { margin-bottom:12px; }
+  .lab-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:12px; }
+  .lab-grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:12px; }
+  .result-badge { display:inline-flex; align-items:center; gap:4px; font-size:10px; font-family:'DM Mono',monospace; }
+  .cleared-banner { background:rgba(45,198,83,0.08); border:1px solid rgba(45,198,83,0.3); border-radius:10px; padding:10px 14px; margin-bottom:12px; display:flex; align-items:center; gap:10px; }
+  .cleared-banner p { font-size:11px; color:#5dea82; font-weight:500; }
+  /* RESEARCH */
+  .research-section { margin-top:12px; }
+  .research-category { margin-bottom:20px; }
+  .research-category-label { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:1.8px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; padding-bottom:5px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:6px; }
+  .cat-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .paper { display:grid; grid-template-columns:30px 1fr auto; gap:10px; align-items:flex-start; padding:10px 8px; border-radius:8px; border:1px solid transparent; margin-bottom:4px; transition:all 0.2s ease; cursor:pointer; text-decoration:none; color:inherit; }
+  .paper:hover { background:rgba(255,255,255,0.04); border-color:rgba(0,180,216,0.2); transform:translateX(3px); }
+  .paper:hover .paper-title { color:#90e0ef; }
+  .paper-num { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); font-weight:500; padding-top:1px; }
+  .paper-title { font-size:12px; color:var(--white); font-weight:500; line-height:1.4; margin-bottom:3px; transition:color 0.2s; display:flex; align-items:flex-start; gap:5px; }
+  .paper-title.direct-match { color:#ffd166; }
+  .paper-title .link-icon { font-size:10px; opacity:0.5; flex-shrink:0; margin-top:2px; }
+  .paper-meta { font-size:10px; color:var(--muted); line-height:1.4; }
+  .paper-meta em { font-style:normal; color:#8ba8c4; }
+  .paper-badge { flex-shrink:0; font-family:'DM Mono',monospace; font-size:9px; padding:3px 7px; border-radius:8px; white-space:nowrap; font-weight:500; margin-top:1px; }
+  .badge-direct { background:rgba(255,209,102,0.15); color:var(--amber); border:1px solid rgba(255,209,102,0.3); }
+  .badge-key { background:rgba(230,57,70,0.15); color:#ff6b75; border:1px solid rgba(230,57,70,0.25); }
+  .badge-supporting { background:rgba(0,180,216,0.12); color:var(--teal); border:1px solid rgba(0,180,216,0.25); }
+  .badge-guidelines { background:rgba(45,198,83,0.12); color:#5dea82; border:1px solid rgba(45,198,83,0.25); }
+  .badge-who { background:rgba(167,139,250,0.15); color:#c4b5fd; border:1px solid rgba(167,139,250,0.3); }
+  .relevance-note { margin-top:5px; font-size:10px; color:#f4a261; line-height:1.4; }
+  .research-legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; padding:10px 12px; background:rgba(255,255,255,0.02); border-radius:8px; border:1px solid var(--border); }
+  .legend-item { display:flex; align-items:center; gap:5px; font-size:10px; color:var(--muted); }
+  .click-hint { font-size:10px; color:var(--teal); opacity:0.7; margin-bottom:10px; }
+  .footer { margin-top:20px; padding-top:14px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .footer p { font-size:10px; color:var(--muted); }
+  .footer-badge { font-family:'DM Mono',monospace; font-size:10px; color:var(--teal); background:rgba(0,180,216,0.1); padding:4px 10px; border-radius:10px; border:1px solid rgba(0,180,216,0.2); }
+  .section-divider { border:none; border-top:1px solid var(--border); margin:16px 0; }
+  .section-heading { font-family:'DM Serif Display',serif; font-size:18px; color:var(--white); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Debjani Saharoy — Complete Medical Summary</h1>
+      <p>Prepared for Dr. Jonathan R. George · UCSF Endocrine Surgery · Updated March 31, 2026</p>
+    </div>
+    <div class="header-right">
+      <div class="urgent-badge">⚡ Thursday Appointment</div>
+      <p>MRN: 24975045 · DOB: Jun 24, 1975</p>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="alert-box">
+    <div class="alert-icon">🔗</div>
+    <div class="alert-text">
+      <strong>Critical Finding — Possible FAP Connection</strong>
+      <p>April 2022 colonoscopy revealed 1–2 adenomatous polyps removed. Combined with CMTC suspicion + CDX2 positivity, this may indicate FAP-associated CMTC — changing surgical plan from lobectomy to total thyroidectomy. APC genetic testing and repeat colonoscopy recommended before surgery.</p>
+    </div>
+  </div>
+
+  <div class="cleared-banner">
+    <span style="font-size:20px;">✅</span>
+    <p>Chest X-Ray CLEAR — No lung metastases detected. EKG Normal — Heart cleared for surgery. Clotting Normal — INR 1.0, PT 13.3s, aPTT 27s. Kidney function excellent — EGFR 114.</p>
+  </div>
+
+  <!-- ROW 1: Patient + Risk + Nodule -->
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Patient Overview</div>
+      <div class="patient-grid">
+        <div class="info-item"><label>Age</label><span>50 years</span></div>
+        <div class="info-item"><label>Gender</label><span>Female</span></div>
+        <div class="info-item"><label>PCP</label><span>Dr. Vankipuram</span></div>
+        <div class="info-item"><label>Referring Surgeon</label><span>Dr. Mohebati</span></div>
+        <div class="info-item"><label>TSH Mar 2026</label><span>3.33 uIU/mL ✓</span></div>
+        <div class="info-item"><label>HbA1c</label><span>5.2% — Normal</span></div>
+        <div class="info-item"><label>Allergies</label><span>None known</span></div>
+        <div class="info-item"><label>Location</label><span>San Ramon, CA</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Malignancy Risk</div>
+      <div class="risk-display">
+        <div class="risk-number">90%</div>
+        <div class="risk-label">Afirma GSC Suspicious + TERT c.-124C>T Positive</div>
+        <div class="risk-bar-container"><div class="risk-bar-fill" id="riskBar"></div></div>
+        <div class="risk-context"><span>Afirma alone: ~50%</span><span>+ TERT: ~90%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Thyroid Nodule</div>
+      <div class="nodule-stats">
+        <div class="stat-box"><div class="stat-value">2.3</div><div class="stat-label">cm Size</div></div>
+        <div class="stat-box"><div class="stat-value">TR4</div><div class="stat-label">TI-RADS</div></div>
+        <div class="stat-box"><div class="stat-value">Left</div><div class="stat-label">Side</div></div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="finding-row"><span class="finding-name">Lymph nodes</span><span class="finding-result neg">No involvement</span></div>
+        <div class="finding-row"><span class="finding-name">Lung metastases</span><span class="finding-result neg">Clear — X-Ray confirmed</span></div>
+        <div class="finding-row"><span class="finding-name">Composition</span><span class="finding-result atypical">Solid / Hypoechoic</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Timeline + IHC + Molecular -->
+  <div class="grid-12">
+    <div class="card">
+      <div class="card-title">Clinical Timeline</div>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-dot dot-green"></div><div class="timeline-date">Apr 2022</div><div class="timeline-event">Colonoscopy + EGD</div><div class="timeline-detail">Stomach: normal. Colon: 1–2 adenomatous polyps removed.</div><div class="timeline-alert">⚠ Critical FAP link — repeat due 2029.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-amber"></div><div class="timeline-date">2022–2023</div><div class="timeline-event">Iron Deficiency</div><div class="timeline-detail">Iron infusions required. Now fully resolved — confirmed Mar 2026.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-amber"></div><div class="timeline-date">Mar 2024</div><div class="timeline-event">Hysterectomy</div><div class="timeline-detail">Benign endometrial pathology. Uncomplicated.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-amber"></div><div class="timeline-date">Jan 2025</div><div class="timeline-event">Mammogram — BIRADS 3</div><div class="timeline-detail">4mm dilated ducts left breast. Probably benign. Follow-up due Jul 2025 — status unconfirmed.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-orange"></div><div class="timeline-date">Nov 2025</div><div class="timeline-event">Neck Lump Self-Detected</div><div class="timeline-detail">Possibly present several months prior.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-orange"></div><div class="timeline-date">Dec 12, 2025</div><div class="timeline-event">Thyroid Ultrasound</div><div class="timeline-detail">2.2cm left nodule. TR4. Solid, hypoechoic. No abnormal lymph nodes. FNA recommended.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-red"></div><div class="timeline-date">Jan 20, 2026</div><div class="timeline-event">FNA Biopsy</div><div class="timeline-detail">Atypical columnar cells. Sent to Afirma + UCSF pathology.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-red"></div><div class="timeline-date">Feb 19, 2026</div><div class="timeline-event">Critical Results</div><div class="timeline-detail">Afirma: Suspicious. TERT c.-124C>T: Positive. UCSF C26-01720: Atypical, no consensus. SETTLE/CMTC/PTC raised.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-red"></div><div class="timeline-date">Mar 24, 2026</div><div class="timeline-event">Surgical Consult — Dr. Mohebati</div><div class="timeline-detail">Left lobectomy ± conversion to total thyroidectomy intraoperatively.</div></div>
+        <div class="timeline-item"><div class="timeline-dot dot-red"></div><div class="timeline-date">Mar 27, 2026</div><div class="timeline-event">Complete Pre-Op Labs</div><div class="timeline-detail">All major systems cleared. Two flags: Platelets 125 (low) and Vitamin D 25.3 (insufficient).</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">Immunohistochemistry Panel</div>
+        <div class="finding-row"><span class="finding-name">CK7</span><span class="finding-result pos">Positive</span></div>
+        <div class="finding-row"><span class="finding-name">Thyroglobulin</span><span class="finding-result pos">Positive*</span></div>
+        <div class="finding-row"><span class="finding-name">TTF-1</span><span class="finding-result neg">Negative</span></div>
+        <div class="finding-row"><span class="finding-name">PAX8</span><span class="finding-result neg">Negative</span></div>
+        <div class="finding-row"><span class="finding-name">Calcitonin</span><span class="finding-result neg">Negative</span></div>
+        <div class="finding-row"><span class="finding-name">CDX2</span><span class="finding-result atypical">Rare cells +</span></div>
+        <div class="finding-row"><span class="finding-name">Napsin A / Chromogranin</span><span class="finding-result neg">Negative</span></div>
+        <div class="finding-row"><span class="finding-name">FISH SS18 (SYT)</span><span class="finding-result atypical">Indeterminate</span></div>
+        <div class="finding-row"><span class="finding-name">β-catenin</span><span class="finding-result warn">Not yet tested ⚠</span></div>
+        <p style="font-size:10px; color:var(--muted); margin-top:8px;">*Possible diffusion artifact. β-catenin staining critical for CMTC confirmation — not yet performed.</p>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">Molecular Testing</div>
+        <div class="finding-row"><span class="finding-name">Afirma GSC Classifier</span><span class="finding-result suspicious">Suspicious</span></div>
+        <div class="finding-row"><span class="finding-name">TERT c.-124C>T (C228T)</span><span class="finding-result pos">Positive</span></div>
+        <div class="finding-row"><span class="finding-name">TERT c.-146C>T (C250T)</span><span class="finding-result neg">Not Detected</span></div>
+        <div class="finding-row"><span class="finding-name">BRAF V600E</span><span class="finding-result neg">Negative</span></div>
+        <div class="finding-row"><span class="finding-name">RET/PTC1, RET/PTC3</span><span class="finding-result neg">Not Detected</span></div>
+        <div class="finding-row"><span class="finding-name">Xpression Atlas Fusions</span><span class="finding-result neg">No Variant/Fusion</span></div>
+        <div class="finding-row"><span class="finding-name">UCSF Pathology Report</span><span class="finding-result atypical">C26-01720</span></div>
+        <div class="finding-row"><span class="finding-name">Afirma Accession</span><span class="finding-result atypical">DA1657604</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Breast Imaging — Jan 2025</div>
+        <div class="birads-display"><div class="birads-number">3</div><div class="birads-info"><strong>Probably Benign</strong><span>Follow-up Jul 2025 — status unconfirmed</span></div></div>
+        <div class="finding-row"><span class="finding-name">Left breast finding</span><span class="finding-result atypical">4mm dilated duct</span></div>
+        <div class="finding-row"><span class="finding-name">Lifetime risk (Tyrer-Cuzick)</span><span class="finding-result neg">10.8% vs avg 11.7%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: FAP Connection + Differential -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">FAP → CMTC Connection</div>
+      <div class="connection-diagram">
+        <div class="conn-box highlight"><span class="conn-icon">🦠</span><div class="conn-title">Colon Adenoma</div><div class="conn-sub">Apr 2022<br/>1–2 polyps removed<br/>APC gene pathway</div></div>
+        <div class="conn-arrow"><span>→</span><span>WNT/β-catenin</span></div>
+        <div class="conn-box highlight"><span class="conn-icon">🧬</span><div class="conn-title">FAP Suspected</div><div class="conn-sub">APC gene mutation<br/>Not yet tested<br/>Germline vs somatic</div></div>
+        <div class="conn-arrow"><span>→</span><span>CMTC link</span></div>
+        <div class="conn-box highlight2"><span class="conn-icon">🦋</span><div class="conn-title">Thyroid CMTC</div><div class="conn-sub">2025 nodule<br/>CDX2+ / TTF-1−<br/>TERT c.-124C>T +</div></div>
+      </div>
+      <div style="margin-top:10px; padding:10px; background:rgba(255,209,102,0.06); border-radius:8px; border:1px solid rgba(255,209,102,0.2);">
+        <p style="font-size:11px; color:var(--amber); font-weight:600; margin-bottom:4px;">⚠ Surgical Implication</p>
+        <p style="font-size:11px; color:var(--muted);">If FAP confirmed → Total thyroidectomy (not lobectomy). CMTC can appear <strong style="color:var(--white)">up to 5 years before</strong> FAP manifestations. Colonoscopy + APC germline testing needed before surgery.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Differential Diagnosis — Probability</div>
+      <div class="chart-container">
+        <div class="chart-bars">
+          <div class="chart-bar-group"><div class="chart-bar" id="b1" style="height:60%; background:linear-gradient(to top,#e63946,#ff6b75);"></div><div class="chart-bar-label">PTC variants<br/>~55%</div></div>
+          <div class="chart-bar-group"><div class="chart-bar" id="b2" style="height:50%; background:linear-gradient(to top,#f4a261,#ffd166);"></div><div class="chart-bar-label">CMTC<br/>~25%</div></div>
+          <div class="chart-bar-group"><div class="chart-bar" id="b3" style="height:18%; background:linear-gradient(to top,#00b4d8,#90e0ef);"></div><div class="chart-bar-label">SETTLE<br/>~10%</div></div>
+          <div class="chart-bar-group"><div class="chart-bar" id="b4" style="height:12%; background:linear-gradient(to top,#2dc653,#5dea82);"></div><div class="chart-bar-label">Benign<br/>~10%</div></div>
+        </div>
+      </div>
+      <p style="font-size:10px; color:var(--muted); margin-top:4px;">Clinical estimates only. Surgery + full tissue pathology provides definitive diagnosis.</p>
+    </div>
+  </div>
+
+  <!-- ═══ COMPLETE LAB RESULTS ═══ -->
+  <hr class="section-divider">
+  <div class="section-heading">🧪 Complete Pre-Operative Laboratory Results — March 27, 2026</div>
+
+  <!-- CLEARED SYSTEMS -->
+  <div class="lab-grid">
+    <!-- EKG -->
+    <div class="card">
+      <div class="card-title" style="color:#5dea82;">✅ ECG 12-Lead — Cleared</div>
+      <div class="finding-row"><span class="finding-name">Heart Rate</span><span class="finding-result ok">84 bpm</span></div>
+      <div class="finding-row"><span class="finding-name">Rhythm</span><span class="finding-result ok">Sinus — Normal</span></div>
+      <div class="finding-row"><span class="finding-name">QTc Interval</span><span class="finding-result ok">437 ms</span></div>
+      <div class="finding-row"><span class="finding-name">PR Interval</span><span class="finding-result ok">150 ms</span></div>
+      <div class="finding-row"><span class="finding-name">Change since 2023</span><span class="finding-result ok">No change</span></div>
+      <p style="font-size:10px; color:#5dea82; margin-top:8px;">✅ Heart fully cleared for anesthesia</p>
+    </div>
+    <!-- Chest X-Ray -->
+    <div class="card">
+      <div class="card-title" style="color:#5dea82;">✅ Chest X-Ray — Cleared</div>
+      <div class="finding-row"><span class="finding-name">Lungs</span><span class="finding-result ok">Clear — No metastases</span></div>
+      <div class="finding-row"><span class="finding-name">Pleural effusion</span><span class="finding-result ok">None</span></div>
+      <div class="finding-row"><span class="finding-name">Pneumothorax</span><span class="finding-result ok">None</span></div>
+      <div class="finding-row"><span class="finding-name">Cardiac silhouette</span><span class="finding-result ok">Unremarkable</span></div>
+      <div class="finding-row"><span class="finding-name">Overall impression</span><span class="finding-result ok">Negative chest</span></div>
+      <p style="font-size:10px; color:#5dea82; margin-top:8px;">✅ No lung spread — critical reassurance</p>
+    </div>
+    <!-- Clotting -->
+    <div class="card">
+      <div class="card-title" style="color:#5dea82;">✅ Clotting — Protime & aPTT</div>
+      <div class="finding-row"><span class="finding-name">INR</span><span class="finding-result ok">1.0 (normal 0.9–1.2)</span></div>
+      <div class="finding-row"><span class="finding-name">Prothrombin Time</span><span class="finding-result ok">13.3s (normal 12.2–14.9)</span></div>
+      <div class="finding-row"><span class="finding-name">aPTT</span><span class="finding-result ok">27s (normal 23–34)</span></div>
+      <p style="font-size:10px; color:#5dea82; margin-top:8px;">✅ Clotting mechanism normal despite low platelets</p>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <!-- CBC -->
+    <div class="card">
+      <div class="card-title">Complete Blood Count</div>
+      <div class="finding-row"><span class="finding-name">WBC</span><span class="finding-result ok">4.5 (3.4–10.8)</span></div>
+      <div class="finding-row"><span class="finding-name">RBC</span><span class="finding-result ok">4.6 (3.77–5.28)</span></div>
+      <div class="finding-row"><span class="finding-name">Hemoglobin</span><span class="finding-result ok">13.7 (11.1–15.9)</span></div>
+      <div class="finding-row"><span class="finding-name">Hematocrit</span><span class="finding-result ok">42.9% (34–46.6)</span></div>
+      <div class="finding-row"><span class="finding-name">MCV</span><span class="finding-result ok">93 (79–97)</span></div>
+      <div class="finding-row"><span class="finding-name">MCH</span><span class="finding-result ok">29.8 (26.6–33.0)</span></div>
+      <div class="finding-row"><span class="finding-name">MCHC</span><span class="finding-result ok">31.9 (31.5–35.7)</span></div>
+      <div class="finding-row"><span class="finding-name">RDW</span><span class="finding-result warn">15.6 High (11.7–15.4)</span></div>
+      <div class="finding-row"><span class="finding-name">Platelets ⚠</span><span class="finding-result low">125 Low (150–450)</span></div>
+      <div class="finding-row"><span class="finding-name">Neutrophils</span><span class="finding-result ok">56% / 2.5 abs</span></div>
+      <div class="finding-row"><span class="finding-name">Lymphocytes</span><span class="finding-result ok">36% / 1.6 abs</span></div>
+      <p style="font-size:10px; color:#ff6b75; margin-top:8px;">⚠ Platelets 125 — low but clotting tests normal. Discuss with Dr. George.</p>
+    </div>
+    <!-- Metabolic Panel -->
+    <div class="card">
+      <div class="card-title">Comprehensive Metabolic Panel</div>
+      <div class="finding-row"><span class="finding-name">Glucose</span><span class="finding-result ok">78 (70–99)</span></div>
+      <div class="finding-row"><span class="finding-name">BUN</span><span class="finding-result ok">12 (6–24)</span></div>
+      <div class="finding-row"><span class="finding-name">Creatinine</span><span class="finding-result ok">0.51 — Low-normal</span></div>
+      <div class="finding-row"><span class="finding-name">EGFR</span><span class="finding-result ok">114 — Excellent</span></div>
+      <div class="finding-row"><span class="finding-name">BUN/Creatinine</span><span class="finding-result warn">24 High (9–23)</span></div>
+      <div class="finding-row"><span class="finding-name">Sodium</span><span class="finding-result ok">143 (134–144)</span></div>
+      <div class="finding-row"><span class="finding-name">Potassium</span><span class="finding-result ok">4.5 (3.5–5.2)</span></div>
+      <div class="finding-row"><span class="finding-name">Calcium ✓</span><span class="finding-result ok">9.8 (8.7–10.2)</span></div>
+      <div class="finding-row"><span class="finding-name">AST (SGOT)</span><span class="finding-result ok">24 (0–40)</span></div>
+      <div class="finding-row"><span class="finding-name">ALT (SGPT)</span><span class="finding-result ok">23 (0–32)</span></div>
+      <div class="finding-row"><span class="finding-name">Albumin</span><span class="finding-result ok">4.8 (3.9–4.9)</span></div>
+      <div class="finding-row"><span class="finding-name">Bilirubin</span><span class="finding-result ok">0.7 (0–1.2)</span></div>
+      <p style="font-size:10px; color:#5dea82; margin-top:8px;">✅ Liver, kidney, blood sugar all normal. Good calcium baseline.</p>
+    </div>
+    <!-- Thyroid + Vitamin D -->
+    <div class="card">
+      <div class="card-title">Thyroid Panel — Mar 27, 2026</div>
+      <div class="finding-row"><span class="finding-name">TSH</span><span class="finding-result ok">3.33 (0.45–4.5)</span></div>
+      <div class="finding-row"><span class="finding-name">T4 Total</span><span class="finding-result ok">6.2 (4.5–12.0)</span></div>
+      <div class="finding-row"><span class="finding-name">T3 Uptake</span><span class="finding-result ok">24% (24–39)</span></div>
+      <div class="finding-row"><span class="finding-name">Free T Index</span><span class="finding-result ok">1.5 (1.2–4.9)</span></div>
+      <p style="font-size:10px; color:#5dea82; margin-top:8px;">✅ Thyroid function completely normal.</p>
+      <div style="margin-top:12px;">
+        <div class="card-title" style="color:#ff6b75;">⚠ Vitamin D — Low</div>
+        <div class="finding-row"><span class="finding-name">Vitamin D 25-OH</span><span class="finding-result low">25.3 Low (30–100)</span></div>
+        <p style="font-size:10px; color:#ff6b75; margin-top:6px;">⚠ Insufficient (21–29 range). Critical given parathyroid risk during thyroid surgery. Start D3 2000 IU immediately.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab-grid">
+    <!-- Iron Studies -->
+    <div class="card">
+      <div class="card-title" style="color:#5dea82;">✅ Iron Studies — Resolved</div>
+      <div class="finding-row"><span class="finding-name">Iron, Serum</span><span class="finding-result ok">99 (27–159)</span></div>
+      <div class="finding-row"><span class="finding-name">TIBC</span><span class="finding-result ok">326 (250–450)</span></div>
+      <div class="finding-row"><span class="finding-name">UIBC</span><span class="finding-result ok">227 (131–425)</span></div>
+      <div class="finding-row"><span class="finding-name">Iron Saturation</span><span class="finding-result ok">30% (15–55)</span></div>
+      <div class="finding-row"><span class="finding-name">Transferrin</span><span class="finding-result ok">273 (192–364)</span></div>
+      <div class="finding-row"><span class="finding-name">Ferritin</span><span class="finding-result ok">143 (15–150)</span></div>
+      <p style="font-size:10px; color:#5dea82; margin-top:8px;">✅ Iron deficiency from 2022–23 fully resolved.</p>
+    </div>
+    <!-- HbA1c + Lipids -->
+    <div class="card">
+      <div class="card-title">Blood Sugar & Lipids</div>
+      <div class="finding-row"><span class="finding-name">HbA1c</span><span class="finding-result ok">5.2% — Normal</span></div>
+      <div class="finding-row"><span class="finding-name">Total Cholesterol</span><span class="finding-result high">248 High (100–199)</span></div>
+      <div class="finding-row"><span class="finding-name">LDL Cholesterol</span><span class="finding-result high">160 High (0–99)</span></div>
+      <div class="finding-row"><span class="finding-name">HDL Cholesterol</span><span class="finding-result ok">58 (>39)</span></div>
+      <div class="finding-row"><span class="finding-name">Triglycerides</span><span class="finding-result high">165 High (0–149)</span></div>
+      <div class="finding-row"><span class="finding-name">VLDL Cholesterol</span><span class="finding-result ok">30 (5–40)</span></div>
+      <div class="finding-row"><span class="finding-name">Non-HDL Cholesterol</span><span class="finding-result high">190 High (0–129)</span></div>
+      <div class="finding-row"><span class="finding-name">Chol/HDL Ratio</span><span class="finding-result ok">4.3 (0–4.4)</span></div>
+      <p style="font-size:10px; color:var(--amber); margin-top:8px;">🟠 Cholesterol elevated — address with Dr. Vankipuram after surgery. Not a surgical barrier.</p>
+    </div>
+    <!-- Summary Card -->
+    <div class="card">
+      <div class="card-title">Pre-Op Status Summary</div>
+      <div class="finding-row"><span class="finding-name">Heart (EKG)</span><span class="finding-result ok">✅ Cleared</span></div>
+      <div class="finding-row"><span class="finding-name">Lungs (X-Ray)</span><span class="finding-result ok">✅ Cleared</span></div>
+      <div class="finding-row"><span class="finding-name">Clotting (INR/PT/aPTT)</span><span class="finding-result ok">✅ Normal</span></div>
+      <div class="finding-row"><span class="finding-name">Kidneys (EGFR 114)</span><span class="finding-result ok">✅ Excellent</span></div>
+      <div class="finding-row"><span class="finding-name">Liver (AST/ALT)</span><span class="finding-result ok">✅ Normal</span></div>
+      <div class="finding-row"><span class="finding-name">Blood Sugar (HbA1c)</span><span class="finding-result ok">✅ Normal</span></div>
+      <div class="finding-row"><span class="finding-name">Iron</span><span class="finding-result ok">✅ Resolved</span></div>
+      <div class="finding-row"><span class="finding-name">Thyroid function</span><span class="finding-result ok">✅ Normal</span></div>
+      <div class="finding-row"><span class="finding-name">Calcium baseline</span><span class="finding-result ok">✅ Normal 9.8</span></div>
+      <div class="finding-row"><span class="finding-name">Platelets</span><span class="finding-result low">⚠ 125 Low</span></div>
+      <div class="finding-row"><span class="finding-name">Vitamin D</span><span class="finding-result low">⚠ 25.3 Low</span></div>
+      <div class="finding-row"><span class="finding-name">Cholesterol</span><span class="finding-result high">🟠 Elevated</span></div>
+    </div>
+  </div>
+
+  <!-- KEY QUESTIONS -->
+  <div class="card" style="margin-bottom:12px;">
+    <div class="card-title">Key Clinical Questions for Dr. George — Thursday</div>
+    <ul class="question-list">
+      <li>Given the 2022 adenomatous polyp finding and CDX2 positivity, should APC gene mutation (germline) testing be performed before surgery to determine FAP status — thereby determining lobectomy vs total thyroidectomy?</li>
+      <li>Should β-catenin immunostaining be performed on existing UCSF slides (C26-01720) to confirm or rule out CMTC before the operation?</li>
+      <li>Platelets are 125 (low) but INR, PT and aPTT are all completely normal. Does this affect surgical timing or approach?</li>
+      <li>Vitamin D is 25.3 — insufficient. Should she start D3 supplementation immediately given parathyroid risk during thyroid surgery?</li>
+      <li>Should an urgent repeat colonoscopy be arranged before surgery, given that FAP status directly changes surgical scope?</li>
+      <li>Will intraoperative nerve monitoring (IONM) be used to protect the recurrent laryngeal nerve and preserve voice?</li>
+      <li>Given TERT c.-124C>T positivity in the context of possible CMTC — does this change post-operative treatment plan?</li>
+      <li>Should this case be presented at UCSF's multidisciplinary thyroid tumor board before surgery?</li>
+      <li>The July 2025 BIRADS 3 breast follow-up mammogram — should this be confirmed or expedited in the overall oncological workup?</li>
+    </ul>
+  </div>
+
+  <!-- RESEARCH PAPERS -->
+  <div class="card research-section">
+    <div class="card-title" style="color:#a78bfa; font-size:11px;">📚 Authoritative Global Research — 24 Peer-Reviewed Studies</div>
+    <div class="click-hint">🔗 Click any paper to open the full study in a new tab</div>
+    <div class="research-legend">
+      <div class="legend-item"><span class="paper-badge badge-direct">⭐ Direct Match</span> Near-identical to Debjani</div>
+      <div class="legend-item"><span class="paper-badge badge-key">🔴 Key</span> Critically relevant</div>
+      <div class="legend-item"><span class="paper-badge badge-supporting">🔵 Supporting</span> Contextual evidence</div>
+      <div class="legend-item"><span class="paper-badge badge-guidelines">✅ Guidelines</span> Clinical guidance</div>
+      <div class="legend-item"><span class="paper-badge badge-who">🏛 WHO/ATA</span> International standards</div>
+    </div>
+
+    <div class="research-category">
+      <div class="research-category-label"><span class="cat-dot" style="background:#f4a261;"></span>Cribriform-Morular Thyroid Carcinoma (CMTC)</div>
+      <a class="paper" href="https://doi.org/10.1177/03000605251326789" target="_blank"><div class="paper-num">01</div><div class="paper-body"><div class="paper-title direct-match">KMT2C Mutation in Sporadic CMTC: A Rare Case Report and Review <span class="link-icon">↗</span></div><div class="paper-meta">Gao Y et al. · <em>Journal of International Medical Research</em> · 2025</div><div class="relevance-note">★ Most directly relevant — female early 50s, sporadic, no FAP, exact same TERT c.-124C>T mutation. Solitary lesion one lobe.</div></div><div class="paper-badge badge-direct">⭐ Direct Match</div></a>
+      <a class="paper" href="https://academic.oup.com/jcemcr/article/3/7/luaf122/8159670" target="_blank"><div class="paper-num">02</div><div class="paper-body"><div class="paper-title direct-match">Challenges in Diagnosing Cribriform Morular Thyroid Carcinoma <span class="link-icon">↗</span></div><div class="paper-meta">Qu J, Roth MY et al. · <em>JCEM Case Reports, Oxford Academic</em> · July 2025</div><div class="relevance-note">★ FNA initially showed PTC; final pathology confirmed CMTC. Explains why 3 pathology teams failed to reach consensus on Debjani's biopsy.</div></div><div class="paper-badge badge-direct">⭐ Direct Match</div></a>
+      <a class="paper" href="https://www.spandidos-publications.com/10.3892/or.2024.8778" target="_blank"><div class="paper-num">03</div><div class="paper-body"><div class="paper-title">CMTC: Clinicopathological and Molecular Basis — Preventive and Therapeutic Approach (Review) <span class="link-icon">↗</span></div><div class="paper-meta">Cameselle-García S et al. · <em>Oncology Reports, Spandidos</em> · 2024 · PMID: 39027989</div><div class="relevance-note">Most comprehensive 2024 CMTC review. Hemithyroidectomy for sporadic vs total thyroidectomy for FAP. TERT as high-risk marker.</div></div><div class="paper-badge badge-key">🔴 Key</div></a>
+      <a class="paper" href="https://journals.sagepub.com/doi/full/10.1177/01455613231152332" target="_blank"><div class="paper-num">04</div><div class="paper-body"><div class="paper-title">Cribriform-Morular Thyroid Carcinoma: A Case Report with Review <span class="link-icon">↗</span></div><div class="paper-meta">Lahbacha B et al. · <em>Annals of Otology, SAGE Publications</em> · 2025</div><div class="relevance-note">CMTC can be diagnosed 5 years BEFORE FAP manifestations — key warning given Debjani's 2022 colon adenoma.</div></div><div class="paper-badge badge-guidelines">✅ Guidelines</div></a>
+      <a class="paper" href="https://pubmed.ncbi.nlm.nih.gov/38835742/" target="_blank"><div class="paper-num">05</div><div class="paper-body"><div class="paper-title">Difficulties of Preoperative Diagnosis of CMTC <span class="link-icon">↗</span></div><div class="paper-meta">Pan LH et al. · <em>Case Reports in Endocrinology</em> · May 2024 · PMID: 38835742</div><div class="relevance-note">Explains why preoperative FNA diagnosis of CMTC is notoriously difficult — validates why UCSF could not reach consensus.</div></div><div class="paper-badge badge-key">🔴 Key</div></a>
+      <a class="paper" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10033468/" target="_blank"><div class="paper-num">06</div><div class="paper-body"><div class="paper-title">CMTC: Pathological and Molecular Findings Suggesting Origin from Follicular Cells <span class="link-icon">↗</span></div><div class="paper-meta">Cameselle-Teijeiro JM et al. · <em>PMC / Human Pathology</em> · 2023 · PMID: 36689061</div><div class="relevance-note">Explains CDX2 positivity in CMTC via WNT/β-catenin signaling — directly accounts for Debjani's unusual CDX2 finding.</div></div><div class="paper-badge badge-key">🔴 Key</div></a>
+      <a class="paper" href="https://link.springer.com/article/10.1007/s12022-023-09775-z" target="_blank"><div class="paper-num">07</div><div class="paper-body"><div class="paper-title">CMTC – Ultimobranchial Pouch-Related? Deep Molecular Insights <span class="link-icon">↗</span></div><div class="paper-meta"><em>Endocrine Pathology, Springer Nature</em> · 2023</div><div class="relevance-note">FAP-associated CMTC with APC + TERT mutation. Total thyroidectomy + radioiodine. Disease-free at 2-year follow-up.</div></div><div class="paper-badge badge-supporting">🔵 Supporting</div></a>
+      <a class="paper" href="https://pubmed.ncbi.nlm.nih.gov/29785019/" target="_blank"><div class="paper-num">08</div><div class="paper-body"><div class="paper-title">CMTC: Distinctive Phenotype Associated with WNT/β-Catenin Pathway <span class="link-icon">↗</span></div><div class="paper-meta">Cameselle-Teijeiro JM et al. · <em>Modern Pathology</em> · Aug 2018 · PMID: 29785019</div><div class="relevance-note">Landmark paper establishing CMTC as WNT/β-catenin driven. β-catenin nuclear positivity as diagnostic cornerstone — not yet tested on Debjani.</div></div><div class="paper-badge badge-key">🔴 Key</div></a>
+      <a class="paper" href="https://www.sciencedirect.com/science/article/pii/S2376060524000026" target="_blank"><div class="paper-num">09</div><div class="paper-body"><div class="paper-title">A Rare Case of Persistent Multifocal Cribriform-Morular Thyroid Carcinoma <span class="link-icon">↗</span></div><div class="paper-meta"><em>ScienceDirect</em> · 2024</div><div class="relevance-note">All CMTC patients should receive colonoscopy and genetic testing for FAP regardless of family history.</div></div><div class="paper-badge badge-guidelines">✅ Guidelines</div></a>
+      <a class="paper" href="https://link.springer.com/article/10.1186/s42047-021-00103-5" target="_blank"><div class="paper-num">10</div><div class="paper-body"><div class="paper-title">CMTC with Poorly Differentiated Features: Case Report and Review <span class="link-icon">↗</span></div><div class="paper-meta"><em>Surgical and Experimental Pathology, Springer Nature</em> · Jan 2022</div><div class="relevance-note">Aggressive CMTC with TERT mutation can metastasize. Underscores need for aggressive surgical management.</div></div><div class="paper-badge badge-supporting">🔵 Supporting</div></a>
+    </div>
+
+    <div class="research-category">
+      <div class="research-category-label"><span class="cat-dot" style="background:#e63946;"></span>TERT Promoter Mutation in Thyroid Cancer</div>
+      <a class="paper" href="https://link.springer.com/article/10.1007/s12022-016-9454-3" target="_blank"><div class="paper-num">11</div><div class="paper-body"><div class="paper-title direct-match">TERT Promoter Mutation in an Aggressive Cribriform Morular Variant of PTC <span class="link-icon">↗</span></div><div class="paper-meta">Oh EJ et al. · <em>Endocrine Pathology, Springer</em> · 2016 · PMID: 27688081</div><div class="relevance-note">★ 45-year-old female, sporadic CMTC, TERT positive, no BRAF/KRAS. Bone and lymph node metastases post-surgery. Underscores urgency.</div></div><div class="paper-badge badge-direct">⭐ Direct Match</div></a>
+      <a class="paper" href="https://profiles.ucsf.edu/jonathan.george" target="_blank"><div class="paper-num">12</div><div class="paper-body"><div class="paper-title direct-match">Association of TERT Promoter Mutation, but not BRAF Mutation, with Increased Recurrence and Mortality in PTC <span class="link-icon">↗</span></div><div class="paper-meta">George J, Henderson Y, Williams M et al. · <em>Journal of Clinical Endocrinology and Metabolism</em> · UCSF</div><div class="relevance-note">★ Published by Dr. Jonathan George — the consulting surgeon. His personal research on the exact TERT mutation Debjani carries.</div></div><div class="paper-badge badge-direct">⭐ Direct Match</div></a>
+      <a class="paper" href="https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1430" target="_blank"><div class="paper-num">13</div><div class="paper-body"><div class="paper-title">NCCN Guidelines® Insights: Thyroid Carcinoma, Version 1.2025 <span class="link-icon">↗</span></div><div class="paper-meta">Haddad RI, Bischoff L, Duh QY et al. · <em>NCCN</em> · July 2025</div><div class="relevance-note">Current US national guidelines co-authored by Dr. Quan-Yang Duh of UCSF. Defines surgical, RAI, and follow-up protocols.</div></div><div class="paper-badge badge-guidelines">✅ Guidelines</div></a>
+    </div>
+
+    <div class="research-category">
+      <div class="research-category-label"><span class="cat-dot" style="background:#00b4d8;"></span>SETTLE Tumor (Alternative Diagnosis)</div>
+      <a class="paper" href="https://onlinelibrary.wiley.com/doi/10.1002/hed.27969" target="_blank"><div class="paper-num">14</div><div class="paper-body"><div class="paper-title">Thyroid Malignancies with Thymic Differentiation: Outcomes of SETTLE and CASTLE <span class="link-icon">↗</span></div><div class="paper-meta">Tapescu I et al. · <em>Head & Neck, Wiley</em> · March 2025</div><div class="relevance-note">Most recent large database study on SETTLE/CASTLE outcomes. Surgery provides definitive pathologic diagnosis.</div></div><div class="paper-badge badge-key">🔴 Key</div></a>
+      <a class="paper" href="https://journals.sagepub.com/doi/full/10.1177/01455613231171826" target="_blank"><div class="paper-num">15</div><div class="paper-body"><div class="paper-title">SETTLE: A Case Report and Literature Review <span class="link-icon">↗</span></div><div class="paper-meta">Lu D et al. · <em>SAGE Publications</em> · 2025</div><div class="relevance-note">Most recent SETTLE case report. FISH failure for SS18 (as in Debjani's case) discussed as key diagnostic challenge.</div></div><div class="paper-badge badge-supporting">🔵 Supporting</div></a>
+      <a class="paper" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6514029/" target="_blank"><div class="paper-num">16</div><div class="paper-body"><div class="paper-title">SETTLE: A Next-Generation Sequencing Study <span class="link-icon">↗</span></div><div class="paper-meta">Folpe AL et al. · <em>PMC</em> · 2018 · PMID: 29736783</div><div class="relevance-note">Molecular characterization — lacks SS18 translocations explaining Debjani's indeterminate FISH result.</div></div><div class="paper-badge badge-supporting">🔵 Supporting</div></a>
+      <a class="paper" href="https://www.sciencedirect.com/science/article/pii/S2214330017300846" target="_blank"><div class="paper-num">17</div><div class="paper-body"><div class="paper-title">SETTLE: Case Report with Longest Follow-Up and Latency to Metastasis <span class="link-icon">↗</span></div><div class="paper-meta"><em>ScienceDirect</em> · 2017</div><div class="relevance-note">Metastasis can appear up to 22–25 years after initial surgery — reinforcing need for long-term surveillance.</div></div><div class="paper-badge badge-supporting">🔵 Supporting</div></a>
+    </div>
+
+    <div class="research-category">
+      <div class="research-category-label"><span class="cat-dot" style="background:#2dc653;"></span>Pathology, Immunohistochemistry & Unusual Cell Patterns</div>
+      <a class="paper" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7395918/" target="_blank"><div class="paper-num">18</div><div class="paper-body"><div class="paper-title">Pitfalls in Challenging Thyroid Tumors: Differential Diagnosis and Ancillary Biomarkers <span class="link-icon">↗</span></div><div class="paper-meta"><em>Endocrine Pathology, Springer Nature / PMC</em> · 2020</div><div class="relevance-note">Explains why TTF-1−/PAX8−/Thyroglobulin+/CDX2+ is diagnostically confusing. CDX2 positivity does not imply GI origin.</div></div><div class="paper-badge badge-key">🔴 Key</div></a>
+      <a class="paper" href="https://pubmed.ncbi.nlm.nih.gov/10981870/" target="_blank"><div class="paper-num">19</div><div class="paper-body"><div class="paper-title">TTF-1, Thyroglobulin, CK7, and CK20 in Thyroid Neoplasms <span class="link-icon">↗</span></div><div class="paper-meta"><em>PubMed / NCBI</em> · 2000 · PMID: 10981870</div><div class="relevance-note">Establishes thyroid tumors are CK7+/CK20−. Debjani fits CK7 positive but simultaneous TTF-1 negativity is contradictory.</div></div><div class="paper-badge badge-supporting">🔵 Supporting</div></a>
+      <a class="paper" href="https://www.pathologyoutlines.com/topic/thyroidcribriformmorular.html" target="_blank"><div class="paper-num">20</div><div class="paper-body"><div class="paper-title">Cribriform-Morular Thyroid Carcinoma — PathologyOutlines Reference <span class="link-icon">↗</span></div><div class="paper-meta">Endocr Pathol 2021;32:327 · Mod Pathol 2018;31:1168 · <em>PathologyOutlines.com</em></div><div class="relevance-note">Definitive pathology reference. β-catenin nuclear positivity as hallmark — not yet tested. TERT mutation suggests aggressive features.</div></div><div class="paper-badge badge-guidelines">✅ Guidelines</div></a>
+      <a class="paper" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5801380/" target="_blank"><div class="paper-num">21</div><div class="paper-body"><div class="paper-title">Overall Survival of PTC: Single-Institution Follow-Up of 5,897 Patients <span class="link-icon">↗</span></div><div class="paper-meta">Kuma Hospital, Japan · <em>PMC</em> · 2018</div><div class="relevance-note">Only 2% of 5,897 PTC patients died of disease. Establishes excellent baseline prognosis for differentiated thyroid cancer.</div></div><div class="paper-badge badge-supporting">🔵 Supporting</div></a>
+    </div>
+
+    <div class="research-category" style="margin-bottom:0;">
+      <div class="research-category-label"><span class="cat-dot" style="background:#a78bfa;"></span>International Classifications & Treatment Guidelines</div>
+      <a class="paper" href="https://publications.iarc.fr/Book-And-Report-Series/Who-Classification-Of-Tumours/WHO-Classification-Of-Tumours-Of-Endocrine-Organs-2022" target="_blank"><div class="paper-num">22</div><div class="paper-body"><div class="paper-title">WHO Classification of Endocrine and Neuroendocrine Tumors — 5th Edition <span class="link-icon">↗</span></div><div class="paper-meta">World Health Organization · IARC · 2022</div><div class="relevance-note">Reclassified CMTC as independent thyroid neoplasm of uncertain histogenesis — explains why Debjani's biopsy didn't match classic PTC.</div></div><div class="paper-badge badge-who">🏛 WHO</div></a>
+      <a class="paper" href="https://www.thyroid.org/professionals/ata-professional-guidelines/" target="_blank"><div class="paper-num">23</div><div class="paper-body"><div class="paper-title">2025 American Thyroid Association Guidelines for Thyroid Nodules and Differentiated Thyroid Cancer <span class="link-icon">↗</span></div><div class="paper-meta">Julie Ann Sosa MD (co-first author) et al. · <em>American Thyroid Association</em> · 2025</div><div class="relevance-note">Most current ATA guidelines co-authored by Dr. Sosa, Chair of UCSF Surgery where Dr. George practices.</div></div><div class="paper-badge badge-who">🏛 ATA</div></a>
+      <a class="paper" href="https://www.jacr.org/article/S1546-1440(17)30388-5/fulltext" target="_blank"><div class="paper-num">24</div><div class="paper-body"><div class="paper-title">White Paper of the ACR TI-RADS Committee <span class="link-icon">↗</span></div><div class="paper-meta">Tessler FN et al. · <em>Journal of the American College of Radiology</em> · 14:587–595, 2017</div><div class="relevance-note">The classification system rating Debjani's nodule as TR4 — cited directly in her December 2025 ultrasound report.</div></div><div class="paper-badge badge-guidelines">✅ Guidelines</div></a>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>Updated March 31, 2026 · All lab results from Labcorp San Diego Mar 27, 2026 · Precision Pathology + Afirma DA1657604 + UCSF C26-01720 + 24 peer-reviewed global studies</p>
+    <div class="footer-badge">UCSF Appointment Confirmed — Thursday ✓</div>
+  </div>
+
+</div>
+<script>
+  window.addEventListener('load', () => {
+    setTimeout(() => { document.getElementById('riskBar').style.width = '90%'; }, 300);
+    setTimeout(() => {
+      ['b1','b2','b3','b4'].forEach((id, i) => {
+        setTimeout(() => { const el = document.getElementById(id); if(el) el.style.transform = 'scaleY(1)'; }, i * 150);
+      });
+    }, 400);
+  });
+</script>
+</body>
+</html>
